@@ -1,0 +1,88 @@
+{
+	"name": "SFTP Plus - list, download (auto) and save",
+	"nodes": [
+		{
+			"parameters": {},
+			"id": "7f0d8a39-1b1e-4a55-9a43-1c4f0d6a0001",
+			"name": "When clicking 'Execute workflow'",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [0, 0]
+		},
+		{
+			"parameters": {
+				"resource": "file",
+				"operation": "list",
+				"path": "/outbox",
+				"listOptions": {
+					"onlyFiles": true,
+					"pattern": "*.csv"
+				},
+				"connectionOptions": {}
+			},
+			"id": "7f0d8a39-1b1e-4a55-9a43-1c4f0d6a0002",
+			"name": "List outbox",
+			"type": "n8n-nodes-sftp-plus.sftpPlus",
+			"typeVersion": 1,
+			"position": [220, 0],
+			"credentials": {
+				"sftpPlusApi": {
+					"id": "replace-me",
+					"name": "Mock SFTP (docker)"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"resource": "file",
+				"operation": "download",
+				"path": "={{ $json.path }}",
+				"binaryPropertyName": "data",
+				"readStrategy": "auto",
+				"sizeSource": "auto",
+				"downloadOptions": {},
+				"connectionOptions": {
+					"debugLog": true
+				}
+			},
+			"id": "7f0d8a39-1b1e-4a55-9a43-1c4f0d6a0003",
+			"name": "Download (auto)",
+			"type": "n8n-nodes-sftp-plus.sftpPlus",
+			"typeVersion": 1,
+			"position": [440, 0],
+			"credentials": {
+				"sftpPlusApi": {
+					"id": "replace-me",
+					"name": "Mock SFTP (docker)"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"operation": "write",
+				"fileName": "=/home/node/.n8n-files/{{ $json.fileName }}",
+				"dataPropertyName": "data",
+				"options": {}
+			},
+			"id": "7f0d8a39-1b1e-4a55-9a43-1c4f0d6a0004",
+			"name": "Save to disk",
+			"type": "n8n-nodes-base.readWriteFile",
+			"typeVersion": 1,
+			"position": [660, 0]
+		}
+	],
+	"connections": {
+		"When clicking 'Execute workflow'": {
+			"main": [[{ "node": "List outbox", "type": "main", "index": 0 }]]
+		},
+		"List outbox": {
+			"main": [[{ "node": "Download (auto)", "type": "main", "index": 0 }]]
+		},
+		"Download (auto)": {
+			"main": [[{ "node": "Save to disk", "type": "main", "index": 0 }]]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	}
+}

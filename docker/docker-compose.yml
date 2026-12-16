@@ -1,0 +1,59 @@
+# Manual test environment: n8n with this package installed + two SFTP servers.
+#
+#   npm ci && npm run build
+#   docker compose -f docker/docker-compose.yml up
+#
+# n8n:          http://localhost:5678
+# mock-sftp:    host "mock-sftp", port 2222, user/password test/test
+#               (deletes files on open and rejects FSTAT, like the problem servers)
+# sftp-normal:  host "sftp-normal", port 22, user/password test/test (atmoz/sftp)
+
+services:
+  n8n:
+    image: n8nio/n8n:${N8N_VERSION:-2.49.9}
+    ports:
+      - '5678:5678'
+    environment:
+      - N8N_COMMUNITY_PACKAGES_ENABLED=true
+      - N8N_SECURE_COOKIE=false
+      - GENERIC_TIMEZONE=UTC
+    volumes:
+      - n8n_data:/home/node/.n8n
+      # Installed as a community package, so the node type is n8n-nodes-sftp-plus.sftpPlus
+      # (same as when installed from Settings > Community Nodes).
+      - ../package.json:/home/node/.n8n/nodes/node_modules/n8n-nodes-sftp-plus/package.json:ro
+      - ../dist:/home/node/.n8n/nodes/node_modules/n8n-nodes-sftp-plus/dist:ro
+    depends_on:
+      - mock-sftp
+      - sftp-normal
+
+  mock-sftp:
+    image: node:22-alpine
+    working_dir: /app
+    command: ['node', '--import', 'tsx', 'test/mock-server/cli.ts']
+    ports:
+      - '2222:2222'
+    environment:
+      - MOCK_PORT=2222
+      - MOCK_HOST_KEY_FILE=/tmp/mock_host_key
+      - MOCK_DELETE_ON_OPEN=${MOCK_DELETE_ON_OPEN:-1}
+      - MOCK_FSTAT_UNSUPPORTED=${MOCK_FSTAT_UNSUPPORTED:-1}
+      - MOCK_DELETE_ON_CLOSE=${MOCK_DELETE_ON_CLOSE:-}
+      - MOCK_DELETE_ON_EOF=${MOCK_DELETE_ON_EOF:-}
+      - MOCK_STAT_UNSUPPORTED=${MOCK_STAT_UNSUPPORTED:-}
+      - MOCK_CLOSE_FAILS=${MOCK_CLOSE_FAILS:-}
+      - MOCK_SHORT_READS=${MOCK_SHORT_READS:-}
+      - MOCK_DROP_AFTER_BYTES=${MOCK_DROP_AFTER_BYTES:-}
+      - MOCK_VERBOSE=1
+    volumes:
+      # Uses the repository's node_modules (run `npm ci` first)
+      - ..:/app:ro
+
+  sftp-normal:
+    image: atmoz/sftp:alpine
+    command: test:test:1001::outbox,inbox,archive
+    ports:
+      - '2223:22'
+
+volumes:
+  n8n_data:
