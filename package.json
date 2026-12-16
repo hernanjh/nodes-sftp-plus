@@ -56,7 +56,7 @@
 		"@n8n/node-cli": "*",
 		"@types/ssh2": "^1.15.6",
 		"esbuild": "^0.28.2",
-		"eslint": "9.32.0",
+		"eslint": "10.17.0",
 		"n8n-workflow": "^3.6.2",
 		"prettier": "3.6.2",
 		"release-it": "^21.1.0",
