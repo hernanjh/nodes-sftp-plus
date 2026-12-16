@@ -200,6 +200,9 @@ from the requests the built-in node sends (it uses the same ssh2 calls through
 
 ## Development
 
+Requires Node.js 22+ for development (the n8n tooling needs it). The published package
+runs on Node.js 20+.
+
 ```bash
 npm ci
 npm run build        # tsc + bundle ssh2 into dist

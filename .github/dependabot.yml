@@ -4,6 +4,12 @@ updates:
     directory: '/'
     schedule:
       interval: 'weekly'
+    ignore:
+      # Pinned by the @n8n/node-cli template; majors break `n8n-node lint/build`.
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
     groups:
       ssh2:
         patterns: ['ssh2', '@types/ssh2']
