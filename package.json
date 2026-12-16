@@ -1,0 +1,71 @@
+{
+	"name": "n8n-nodes-sftp-plus",
+	"version": "0.1.0",
+	"description": "SFTP node for n8n with configurable read strategies (WinSCP-like exact-size download) for MFT servers that delete files on download",
+	"license": "MIT",
+	"homepage": "https://github.com/hernanjh/nodes-sftp-plus#readme",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"sftp",
+		"ssh",
+		"mft"
+	],
+	"author": {
+		"name": "Hernan Hegykozi",
+		"email": "hernanjh@gmail.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/hernanjh/nodes-sftp-plus.git"
+	},
+	"bugs": {
+		"url": "https://github.com/hernanjh/nodes-sftp-plus/issues"
+	},
+	"engines": {
+		"node": ">=20"
+	},
+	"scripts": {
+		"build": "n8n-node build && node scripts/bundle.mjs",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"mock-server": "node --import tsx test/mock-server/cli.ts",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease",
+		"format": "prettier --write nodes credentials test scripts",
+		"format:check": "prettier --check nodes credentials test scripts"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": false,
+		"credentials": [
+			"dist/credentials/SftpPlusApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/SftpPlus/SftpPlus.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "*",
+		"@types/ssh2": "^1.15.6",
+		"esbuild": "^0.28.2",
+		"eslint": "9.32.0",
+		"n8n-workflow": "^3.6.2",
+		"prettier": "3.6.2",
+		"release-it": "^21.1.0",
+		"ssh2": "^1.17.0",
+		"tsx": "^4.23.16",
+		"typescript": "5.9.2",
+		"vitest": "^5.1.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
